@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
 import { GuestRoute, ProtectedRoute } from './components/ProtectedRoute';
+import { CreateEventPage } from './pages/CreateEventPage';
 import { EventDetailsPage } from './pages/EventDetailsPage';
 import { HomePage } from './pages/HomePage';
 import { EventsPage } from './pages/EventsPage';
@@ -26,6 +27,7 @@ export default function App() {
       <Route element={<ProtectedRoute role="ADMIN" />}>
         <Route element={<Layout />}>
           <Route path="/admin" element={<main><h1>Admin dashboard</h1></main>} />
+          <Route path="/admin/events/new" element={<CreateEventPage />} />
         </Route>
       </Route>
       <Route path="*" element={<main><h1>Page not found</h1></main>} />
