@@ -121,7 +121,7 @@ describe('Admin dashboard', () => {
     await userEvent.type(screen.getByLabelText('Venue'), 'Hall');
     await userEvent.type(screen.getByLabelText('Category'), 'Music');
     await userEvent.type(screen.getByLabelText('Date & time'), '2099-01-01T20:00');
-    await userEvent.type(screen.getByLabelText('Ticket price (USD)'), '19.5');
+    await userEvent.type(screen.getByLabelText('Ticket price (INR)'), '19.5');
     await userEvent.type(screen.getByLabelText('Total seats'), '50');
     await userEvent.type(screen.getByLabelText('Description'), 'Great show');
     await userEvent.click(screen.getByRole('button', { name: 'Create event' }));

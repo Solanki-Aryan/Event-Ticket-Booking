@@ -55,7 +55,7 @@ test('creates, edits, and deletes an event as admin', async ({ page }) => {
   await page.getByLabel('Venue').fill('Hall A');
   await page.getByLabel('Category').fill('Music');
   await page.getByLabel('Date & time').fill('2030-01-01T20:00');
-  await page.getByLabel('Ticket price (USD)').fill('25');
+  await page.getByLabel('Ticket price (INR)').fill('25');
   await page.getByLabel('Total seats').fill('100');
   await page.getByLabel('Description').fill('A brand new event.');
   await page.getByRole('button', { name: 'Create event' }).click();

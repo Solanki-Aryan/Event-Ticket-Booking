@@ -92,7 +92,7 @@ export function EventForm({ initial, submitLabel, onSubmit }: Props) {
       <Field label="Date & time" htmlFor="eventDate" error={errors.eventDate?.message}>
         <Input id="eventDate" type="datetime-local" {...register('eventDate')} />
       </Field>
-      <Field label="Ticket price (USD)" htmlFor="ticketPrice" error={errors.ticketPrice?.message}>
+      <Field label="Ticket price (INR)" htmlFor="ticketPrice" error={errors.ticketPrice?.message}>
         <Input id="ticketPrice" type="number" step="0.01" min="0" {...register('ticketPrice')} />
       </Field>
       <Field
