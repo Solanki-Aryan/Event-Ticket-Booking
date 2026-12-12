@@ -1,22 +1,33 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card, Input, Select } from '../components/ui/ui';
-
-const events = [
-  { id: 'rock-night', name: 'Rock Night', venue: 'Grand Arena', date: 'Dec 22, 2026', category: 'Music' },
-  { id: 'jazz-evening', name: 'Jazz Evening', venue: 'City Park', date: 'Jan 10, 2027', category: 'Music' },
-  { id: 'tech-conference', name: 'Tech Conference', venue: 'Expo Center', date: 'Feb 5, 2027', category: 'Conference' },
-];
+import { eventService } from '../services/event.service';
+import { EventItem } from '../types';
 
 export function EventsPage() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
-  const filteredEvents = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    return events.filter((event) =>
-      (!normalizedQuery || event.name.toLowerCase().includes(normalizedQuery) || event.venue.toLowerCase().includes(normalizedQuery)) &&
-      (!category || event.category === category),
-    );
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    eventService
+      .list({ page: 1, limit: 100, name: query.trim() || undefined, category: category || undefined })
+      .then((result) => {
+        if (active) setEvents(result.items);
+      })
+      .catch((caught) => {
+        if (active) setError(caught instanceof Error ? caught.message : 'Unable to load events.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [query, category]);
 
   return (
@@ -32,18 +43,20 @@ export function EventsPage() {
         </Select>
       </div>
       <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredEvents.map((event) => (
+        {events.map((event) => (
           <Card key={event.id} className="p-5">
             <h2 className="text-lg font-semibold text-slate-900">{event.name}</h2>
             <p className="mt-2 text-sm text-slate-500">{event.venue}</p>
-            <p className="mt-1 text-sm text-slate-500">{event.date}</p>
+            <p className="mt-1 text-sm text-slate-500">{new Date(event.eventDate).toLocaleDateString()}</p>
             <Link to={`/events/${event.id}`} className="mt-4 inline-block text-sm font-semibold text-brand-600">
               View details
             </Link>
           </Card>
         ))}
       </div>
-      {filteredEvents.length === 0 && (
+      {loading && <p role="status" className="mt-6 text-sm text-slate-500">Loading events…</p>}
+      {error && <p role="alert" className="mt-6 text-sm font-medium text-rose-600">{error}</p>}
+      {!loading && !error && events.length === 0 && (
         <div className="card mt-6 p-8 text-center">
           <p className="text-sm text-slate-600">No events match your filters.</p>
           <Button variant="secondary" className="mt-4" onClick={() => { setQuery(''); setCategory(''); }}>

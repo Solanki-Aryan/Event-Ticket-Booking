@@ -1,12 +1,40 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card } from '../components/ui/ui';
-
-const events = [
-  { id: 'e1', name: 'Rock Night', eventCode: 'ROCK-2027', availableSeats: 80, totalSeats: 100 },
-  { id: 'e2', name: 'Jazz Evening', eventCode: 'JAZZ-2027', availableSeats: 50, totalSeats: 50 },
-];
+import { eventService } from '../services/event.service';
+import { EventItem } from '../types';
 
 export function AdminDashboardPage() {
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    eventService.list({ page: 1, limit: 100, includePast: true })
+      .then((result) => {
+        if (active) setEvents(result.items);
+      })
+      .catch((caught) => {
+        if (active) setError(caught instanceof Error ? caught.message : 'Unable to load events.');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const remove = async (id: string) => {
+    await eventService.remove(id);
+    setEvents((current) => current.filter((event) => event.id !== id));
+  };
+
+  const addSeats = async (id: string) => {
+    const value = window.prompt('Seats to add');
+    const seats = Number(value);
+    if (!Number.isInteger(seats) || seats < 1) return;
+    const updated = await eventService.addSeats(id, seats);
+    setEvents((current) => current.map((event) => event.id === id ? updated : event));
+  };
+
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -34,12 +62,15 @@ export function AdminDashboardPage() {
                 <td className="px-4 py-3">{event.availableSeats} / {event.totalSeats}</td>
                 <td className="px-4 py-3 text-right">
                   <Link to={`/admin/events/${event.id}/edit`}><Button variant="secondary">Edit</Button></Link>
+                  <Button variant="secondary" className="ml-2" onClick={() => void addSeats(event.id)}>Add seats</Button>
+                  <Button variant="danger" className="ml-2" onClick={() => void remove(event.id)}>Delete</Button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </Card>
+      {error && <p role="alert" className="mt-4 text-sm font-medium text-rose-600">{error}</p>}
     </section>
   );
 }

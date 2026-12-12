@@ -1,41 +1,37 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button, Card, ConfirmDialog } from '../components/ui/ui';
-
-const events = {
-  'rock-night': {
-    name: 'Rock Night',
-    venue: 'Grand Arena',
-    date: 'Dec 22, 2026',
-    description: 'A high-energy night of live rock music with local and national performers.',
-    ticketPrice: 49.99,
-    availableSeats: 80,
-  },
-  'jazz-evening': {
-    name: 'Jazz Evening',
-    venue: 'City Park',
-    date: 'Jan 10, 2027',
-    description: 'A relaxed evening of smooth jazz in an open-air setting.',
-    ticketPrice: 25,
-    availableSeats: 50,
-  },
-  'tech-conference': {
-    name: 'Tech Conference',
-    venue: 'Expo Center',
-    date: 'Feb 5, 2027',
-    description: 'Talks, workshops, and networking for software professionals.',
-    ticketPrice: 199,
-    availableSeats: 300,
-  },
-};
+import { eventService } from '../services/event.service';
+import { EventItem } from '../types';
 
 export function EventDetailsPage() {
   const { id = '' } = useParams();
-  const event = events[id as keyof typeof events];
+  const [event, setEvent] = useState<EventItem | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [confirming, setConfirming] = useState(false);
   const [confirmation, setConfirmation] = useState(false);
 
+  useEffect(() => {
+    let active = true;
+    eventService.get(id)
+      .then((result) => {
+        if (active) setEvent(result);
+      })
+      .catch((caught) => {
+        if (active) setError(caught instanceof Error ? caught.message : 'Unable to load event.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (loading) return <p role="status" className="text-sm text-slate-500">Loading event…</p>;
+  if (error) return <p role="alert" className="text-sm font-medium text-rose-600">{error}</p>;
   if (!event) {
     return (
       <Card className="p-8 text-center">
@@ -56,7 +52,7 @@ export function EventDetailsPage() {
       <Link to="/events" className="text-sm font-semibold text-brand-600">← Back to events</Link>
       <Card className="mt-4 p-6">
         <h1 className="text-3xl font-bold text-slate-900">{event.name}</h1>
-        <p className="mt-2 text-sm text-slate-500">{event.date} · {event.venue}</p>
+        <p className="mt-2 text-sm text-slate-500">{new Date(event.eventDate).toLocaleDateString()} · {event.venue}</p>
         <h2 className="mt-6 text-lg font-semibold text-slate-900">About this event</h2>
         <p className="mt-2 leading-7 text-slate-600">{event.description}</p>
       </Card>
