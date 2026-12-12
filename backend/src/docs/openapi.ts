@@ -122,6 +122,7 @@ export const openApiDocument = {
         properties: {
           accessToken: { type: 'string' },
           expiresIn: { type: 'integer', description: 'Seconds' },
+          refreshToken: { type: 'string' },
           user: ref('User'),
         },
       },
@@ -221,7 +222,7 @@ export const openApiDocument = {
     '/api/auth/login': {
       post: {
         tags: ['Auth'],
-        summary: 'Log in; sets the HTTP-only refresh cookie',
+        summary: 'Log in; returns tokens and sets the HTTP-only refresh cookie',
         requestBody: jsonBody(ref('LoginRequest')),
         responses: {
           ...ok('Logged in', envelope(ref('Session'))),
@@ -234,7 +235,7 @@ export const openApiDocument = {
         tags: ['Auth'],
         summary: 'Rotate the refresh token and get a new access token',
         description:
-          'Reads the `refreshToken` cookie (or `refreshToken` in the JSON body). Re-using an already-rotated token revokes the whole session.',
+          'Uses `refreshToken` in the JSON body when provided, otherwise reads the HTTP-only cookie. Re-using an already-rotated token revokes the whole session.',
         responses: {
           ...ok('New tokens issued', envelope(ref('Session'))),
           ...err('401', '403', '429'),

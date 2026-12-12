@@ -51,6 +51,7 @@ export class AuthController {
       data: {
         accessToken: result.accessToken,
         expiresIn: result.accessExpiresInSeconds,
+        refreshToken: result.refreshToken,
         user: result.user,
       },
     });
@@ -58,9 +59,9 @@ export class AuthController {
 
   /** Browser clients use the HTTP-only cookie; non-browser clients may send it in the body. */
   private readRefreshToken(req: Request): string | undefined {
-    const fromCookie = (req.cookies as Record<string, unknown> | undefined)?.[REFRESH_COOKIE_NAME];
-    if (typeof fromCookie === 'string' && fromCookie) return fromCookie;
     const fromBody = (req.body as { refreshToken?: unknown } | undefined)?.refreshToken;
-    return typeof fromBody === 'string' && fromBody ? fromBody : undefined;
+    if (typeof fromBody === 'string' && fromBody) return fromBody;
+    const fromCookie = (req.cookies as Record<string, unknown> | undefined)?.[REFRESH_COOKIE_NAME];
+    return typeof fromCookie === 'string' && fromCookie ? fromCookie : undefined;
   }
 }

@@ -1,4 +1,4 @@
-import { api, setAccessToken } from '../lib/api';
+import { api, clearSessionTokens, getRefreshToken, setSessionTokens } from '../lib/api';
 import { User } from '../types';
 import axios from 'axios';
 import { API_URL } from '../lib/env';
@@ -15,21 +15,30 @@ export const authService = {
     return (await api.post<{ data: User }>('/auth/register', input)).data.data;
   },
   async login(email: string, password: string): Promise<User> {
-    const res = await api.post<{ data: { accessToken: string; user: User } }>('/auth/login', { email, password });
-    setAccessToken(res.data.data.accessToken);
+    const res = await api.post<{ data: { accessToken: string; refreshToken: string; user: User } }>('/auth/login', {
+      email,
+      password,
+    });
+    setSessionTokens(res.data.data.accessToken, res.data.data.refreshToken);
     return res.data.data.user;
   },
-  /** Restores a session from the HTTP-only refresh cookie (used on page load). */
+  /** Restores a session using the refresh token saved for this browser tab. */
   async restoreSession(): Promise<User | null> {
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) {
+      clearSessionTokens();
+      return null;
+    }
     try {
-      const res = await axios.post<{ data: { accessToken: string; user: User } }>(
+      const res = await axios.post<{ data: { accessToken: string; refreshToken: string; user: User } }>(
         `${API_URL}/auth/refresh`,
-        {},
+        { refreshToken },
         { withCredentials: true },
       );
-      setAccessToken(res.data.data.accessToken);
+      setSessionTokens(res.data.data.accessToken, res.data.data.refreshToken);
       return res.data.data.user;
     } catch {
+      clearSessionTokens();
       return null;
     }
   },
@@ -37,7 +46,7 @@ export const authService = {
     try {
       await api.post('/auth/logout');
     } finally {
-      setAccessToken(null);
+      clearSessionTokens();
     }
   },
   async updateProfile(input: { firstName: string; lastName: string }): Promise<User> {

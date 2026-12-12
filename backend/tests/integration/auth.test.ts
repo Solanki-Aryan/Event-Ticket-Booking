@@ -97,7 +97,7 @@ describe('Authentication API (PostgreSQL + Redis integration)', () => {
       expect(res.status).toBe(200);
       expect(res.body.data.accessToken).toEqual(expect.any(String));
       expect(res.body.data.user).toMatchObject({ id: alice.id, email: alice.email, role: 'USER' });
-      expect(res.body.data.refreshToken).toBeUndefined();
+      expect(res.body.data.refreshToken).toEqual(expect.any(String));
 
       const cookie = ([] as string[]).concat(res.headers['set-cookie'])[0];
       expect(cookie).toMatch(/^refreshToken=/);
@@ -236,6 +236,22 @@ describe('Authentication API (PostgreSQL + Redis integration)', () => {
   });
 
   describe('POST /api/auth/refresh (rotation + reuse detection)', () => {
+    it('accepts the refresh token in the JSON body', async () => {
+      const { alice } = fixtures.users;
+      const login = await request(container.app)
+        .post('/api/auth/login')
+        .send({ email: alice.email, password: alice.password });
+
+      const res = await request(container.app)
+        .post('/api/auth/refresh')
+        .send({ refreshToken: login.body.data.refreshToken });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.accessToken).toEqual(expect.any(String));
+      expect(res.body.data.refreshToken).toEqual(expect.any(String));
+      expect(res.body.data.refreshToken).not.toBe(login.body.data.refreshToken);
+    });
+
     it('rotates the refresh token: issues new tokens and revokes the previous one', async () => {
       const { alice } = fixtures.users;
       const session = await login(container.app, alice.email, alice.password);

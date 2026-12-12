@@ -1,13 +1,38 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 import { API_URL } from './env';
 
-/** The access token lives in memory only (never localStorage) to limit XSS exposure. */
+const ACCESS_TOKEN_KEY = 'accessToken';
+const REFRESH_TOKEN_KEY = 'refreshToken';
+
 let accessToken: string | null = null;
 let onSessionExpired: (() => void) | null = null;
 
 export const setAccessToken = (token: string | null): void => {
   accessToken = token;
+  if (token) sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
+  else sessionStorage.removeItem(ACCESS_TOKEN_KEY);
 };
+
+export const setSessionTokens = (access: string, refresh: string): void => {
+  accessToken = access;
+  sessionStorage.setItem(ACCESS_TOKEN_KEY, access);
+  sessionStorage.setItem(REFRESH_TOKEN_KEY, refresh);
+};
+
+export const getRefreshToken = (): string | null => sessionStorage.getItem(REFRESH_TOKEN_KEY);
+
+export const clearSessionTokens = (): void => {
+  accessToken = null;
+  sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+  sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+};
+
+const expireSession = (): void => {
+  const hadSession = accessToken !== null || getRefreshToken() !== null;
+  clearSessionTokens();
+  if (hadSession) onSessionExpired?.();
+};
+
 export const getAccessToken = (): string | null => accessToken;
 export const setSessionExpiredHandler = (handler: (() => void) | null): void => {
   onSessionExpired = handler;
@@ -24,11 +49,19 @@ let refreshing: Promise<string> | null = null;
 
 /** Single-flight refresh: concurrent 401s share one refresh request (important for token rotation). */
 export function refreshAccessToken(): Promise<string> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return Promise.reject(new Error('Refresh token is missing'));
+
   refreshing ??= axios
-    .post<{ data: { accessToken: string } }>(`${API_URL}/auth/refresh`, {}, { withCredentials: true })
+    .post<{ data: { accessToken: string; refreshToken: string } }>(
+      `${API_URL}/auth/refresh`,
+      { refreshToken },
+      { withCredentials: true },
+    )
     .then((res) => {
-      accessToken = res.data.data.accessToken;
-      return accessToken;
+      const { accessToken: nextAccessToken, refreshToken: nextRefreshToken } = res.data.data;
+      setSessionTokens(nextAccessToken, nextRefreshToken);
+      return nextAccessToken;
     })
     .finally(() => {
       refreshing = null;
@@ -50,13 +83,14 @@ api.interceptors.response.use(
         const token = await refreshAccessToken();
         original.headers = { ...original.headers, Authorization: `Bearer ${token}` };
         return api(original);
-      } catch {
-        setAccessToken(null);
-        onSessionExpired?.();
+      } catch (refreshError) {
+        if (axios.isAxiosError<ApiErrorBody>(refreshError) && refreshError.response?.status !== 401) {
+          return Promise.reject(refreshError);
+        }
+        expireSession();
       }
     } else if (error.response?.status === 401 && !isAuthCall && code === 'SESSION_REVOKED') {
-      setAccessToken(null);
-      onSessionExpired?.();
+      expireSession();
     }
     return Promise.reject(error);
   },
