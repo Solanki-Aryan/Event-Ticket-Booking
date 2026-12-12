@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Button, Card } from '../components/ui/ui';
+import { Button, Card, ConfirmDialog } from '../components/ui/ui';
 
 const events = {
   'rock-night': {
@@ -33,6 +33,8 @@ export function EventDetailsPage() {
   const { id = '' } = useParams();
   const event = events[id as keyof typeof events];
   const [quantity, setQuantity] = useState(1);
+  const [confirming, setConfirming] = useState(false);
+  const [confirmation, setConfirmation] = useState(false);
 
   if (!event) {
     return (
@@ -67,7 +69,24 @@ export function EventDetailsPage() {
           <Button variant="secondary" aria-label="Increase quantity" disabled={quantity >= maxQuantity} onClick={() => setSafeQuantity(quantity + 1)}>+</Button>
         </div>
         <p className="mt-4 text-lg font-semibold text-slate-900">Total: ${total.toFixed(2)}</p>
+        {confirmation && (
+          <p role="status" className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm font-medium text-emerald-700">
+            Booking confirmed for {quantity} ticket(s).
+          </p>
+        )}
+        <Button className="mt-4 w-full" onClick={() => setConfirming(true)}>Book tickets</Button>
       </Card>
+      <ConfirmDialog
+        open={confirming}
+        title="Confirm your booking"
+        message={<>You are booking <strong>{quantity}</strong> ticket(s) for <strong>{event.name}</strong>. Total: <strong>${total.toFixed(2)}</strong>.</>}
+        confirmLabel="Confirm booking"
+        onConfirm={() => {
+          setConfirmation(true);
+          setConfirming(false);
+        }}
+        onCancel={() => setConfirming(false)}
+      />
     </article>
   );
 }
