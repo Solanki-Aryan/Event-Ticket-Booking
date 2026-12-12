@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Card, ConfirmDialog, Select } from '../components/ui/ui';
+import { Button, Card, ConfirmDialog, EmptyState, ErrorState, Select, Skeleton } from '../components/ui/ui';
 import { bookingService } from '../services/booking.service';
 import { Booking, BookingStatus } from '../types';
 
@@ -8,15 +8,20 @@ export function MyBookingsPage() {
   const [status, setStatus] = useState<BookingStatus | ''>('');
   const [toCancel, setToCancel] = useState<Booking | null>(null);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
     bookingService.listMine(1, status || undefined)
       .then((result) => {
         if (active) setBookings(result.items);
       })
       .catch((caught) => {
         if (active) setError(caught instanceof Error ? caught.message : 'Unable to load bookings.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
@@ -39,6 +44,11 @@ export function MyBookingsPage() {
         <option value="CONFIRMED">Confirmed</option>
         <option value="CANCELLED">Cancelled</option>
       </Select>
+      {loading && <Skeleton className="mt-6 h-32 w-full" />}
+      {error && <ErrorState message={error} />}
+      {!loading && !error && bookings.length === 0 && (
+        <EmptyState title="No bookings yet" message="Your booking history will appear here." />
+      )}
       <div className="mt-6 space-y-4">
         {bookings.map((booking) => (
           <Card key={booking.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -47,7 +57,6 @@ export function MyBookingsPage() {
               <p className="mt-1 text-sm text-slate-500">{booking.tickets} ticket(s) · ${booking.totalPrice.toFixed(2)}</p>
               <p className="mt-1 text-xs font-medium text-slate-600">{booking.status}</p>
             </div>
-            {error && <p role="alert" className="mt-4 text-sm font-medium text-rose-600">{error}</p>}
             {booking.status === 'CONFIRMED' && (
               <Button variant="danger" onClick={() => setToCancel(booking)}>Cancel booking</Button>
             )}

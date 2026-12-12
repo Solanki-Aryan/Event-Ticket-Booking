@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Button, Card, ConfirmDialog } from '../components/ui/ui';
+import { Button, Card, ConfirmDialog, ErrorState, Skeleton } from '../components/ui/ui';
 import { bookingService } from '../services/booking.service';
 import { eventService } from '../services/event.service';
 import { Booking, EventItem } from '../types';
@@ -32,8 +32,8 @@ export function EventDetailsPage() {
     };
   }, [id]);
 
-  if (loading) return <p role="status" className="text-sm text-slate-500">Loading event…</p>;
-  if (error) return <p role="alert" className="text-sm font-medium text-rose-600">{error}</p>;
+  if (loading) return <Skeleton className="h-72 w-full" />;
+  if (error) return <ErrorState message={error} />;
   if (!event) {
     return (
       <Card className="p-8 text-center">

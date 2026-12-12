@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card, Input, Select } from '../components/ui/ui';
+import { Button, Card, EmptyState, ErrorState, Input, Select, Skeleton } from '../components/ui/ui';
 import { eventService } from '../services/event.service';
 import { EventItem } from '../types';
 
@@ -54,15 +54,18 @@ export function EventsPage() {
           </Card>
         ))}
       </div>
-      {loading && <p role="status" className="mt-6 text-sm text-slate-500">Loading events…</p>}
-      {error && <p role="alert" className="mt-6 text-sm font-medium text-rose-600">{error}</p>}
-      {!loading && !error && events.length === 0 && (
-        <div className="card mt-6 p-8 text-center">
-          <p className="text-sm text-slate-600">No events match your filters.</p>
-          <Button variant="secondary" className="mt-4" onClick={() => { setQuery(''); setCategory(''); }}>
-            Clear filters
-          </Button>
+      {loading && (
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+          {[0, 1, 2].map((item) => <Skeleton key={item} className="h-48" />)}
         </div>
+      )}
+      {error && <ErrorState message={error} />}
+      {!loading && !error && events.length === 0 && (
+        <EmptyState
+          title="No events found"
+          message="No events match your filters."
+          action={<Button variant="secondary" onClick={() => { setQuery(''); setCategory(''); }}>Clear filters</Button>}
+        />
       )}
     </section>
   );
