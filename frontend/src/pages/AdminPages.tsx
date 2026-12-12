@@ -17,7 +17,10 @@ export function AdminDashboardPage() {
   const [seatTarget, setSeatTarget] = useState<EventItem | null>(null);
   const [seats, setSeats] = useState('10');
   const [addingSeats, setAddingSeats] = useState(false);
-  const { data, loading, error, reload } = useAsync(() => eventService.list({ page, limit: 10, includePast: true }), [page]);
+  const { data, loading, error, reload } = useAsync(
+    () => eventService.list({ page, limit: 10, includePast: true }),
+    [page],
+  );
 
   const confirmDelete = async () => {
     if (!toDelete) return;
@@ -61,23 +64,40 @@ export function AdminDashboardPage() {
           <h1 className="text-2xl font-bold text-slate-900">Admin dashboard</h1>
           <p className="text-sm text-slate-500">Create, edit and manage all events.</p>
         </div>
-        <Link to="/admin/events/new"><Button>+ Create event</Button></Link>
+        <Link to="/admin/events/new">
+          <Button>+ Create event</Button>
+        </Link>
       </div>
 
       {error ? (
         <ErrorState message={error} onRetry={reload} />
       ) : loading && !data ? (
-        <div className="space-y-2" aria-busy="true">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+        <div className="space-y-2" aria-busy="true">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-14 w-full" />
+          ))}
+        </div>
       ) : data && data.items.length === 0 ? (
-        <EmptyState title="No events yet" message="Create your first event to get started." action={<Link to="/admin/events/new"><Button>Create event</Button></Link>} />
+        <EmptyState
+          title="No events yet"
+          message="Create your first event to get started."
+          action={
+            <Link to="/admin/events/new">
+              <Button>Create event</Button>
+            </Link>
+          }
+        />
       ) : (
         <>
           <div className="card overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-4 py-3">Event</th><th className="px-4 py-3">Date</th><th className="px-4 py-3">Price</th>
-                  <th className="px-4 py-3">Seats</th><th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-4 py-3">Event</th>
+                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">Price</th>
+                  <th className="px-4 py-3">Seats</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -85,16 +105,39 @@ export function AdminDashboardPage() {
                   <tr key={event.id}>
                     <td className="px-4 py-3">
                       <div className="font-medium text-slate-900">{event.name}</div>
-                      <div className="text-xs text-slate-500">{event.eventCode} · {event.venue}</div>
+                      <div className="text-xs text-slate-500">
+                        {event.eventCode} · {event.venue}
+                      </div>
                     </td>
-                    <td className="px-4 py-3">{formatDateTime(event.eventDate)} {hasStarted(event.eventDate) && <Badge tone="slate">Past</Badge>}</td>
+                    <td className="px-4 py-3">
+                      {formatDateTime(event.eventDate)}{' '}
+                      {hasStarted(event.eventDate) && <Badge tone="slate">Past</Badge>}
+                    </td>
                     <td className="px-4 py-3">{formatPrice(event.ticketPrice)}</td>
-                    <td className="px-4 py-3">{event.availableSeats} / {event.totalSeats}</td>
+                    <td className="px-4 py-3">
+                      {event.availableSeats} / {event.totalSeats}
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">
-                        <Link to={`/admin/events/${event.id}/edit`}><Button variant="secondary" aria-label={`Edit ${event.name}`}>Edit</Button></Link>
-                        <Button variant="secondary" aria-label={`Add seats to ${event.name}`} disabled={hasStarted(event.eventDate)} onClick={() => { setSeats('10'); setSeatTarget(event); }}>+ Seats</Button>
-                        <Button variant="danger" aria-label={`Delete ${event.name}`} onClick={() => setToDelete(event)}>Delete</Button>
+                        <Link to={`/admin/events/${event.id}/edit`}>
+                          <Button variant="secondary" aria-label={`Edit ${event.name}`}>
+                            Edit
+                          </Button>
+                        </Link>
+                        <Button
+                          variant="secondary"
+                          aria-label={`Add seats to ${event.name}`}
+                          disabled={hasStarted(event.eventDate)}
+                          onClick={() => {
+                            setSeats('10');
+                            setSeatTarget(event);
+                          }}
+                        >
+                          + Seats
+                        </Button>
+                        <Button variant="danger" aria-label={`Delete ${event.name}`} onClick={() => setToDelete(event)}>
+                          Delete
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -109,7 +152,13 @@ export function AdminDashboardPage() {
       <ConfirmDialog
         open={!!toDelete}
         title="Delete event?"
-        message={toDelete && <>Permanently delete <strong>{toDelete.name}</strong>? Events that already have bookings cannot be deleted.</>}
+        message={
+          toDelete && (
+            <>
+              Permanently delete <strong>{toDelete.name}</strong>? Events that already have bookings cannot be deleted.
+            </>
+          )
+        }
         confirmLabel="Delete event"
         tone="danger"
         loading={deleting}
@@ -121,7 +170,9 @@ export function AdminDashboardPage() {
         title="Add seats"
         message={
           <div>
-            <label htmlFor="add-seats" className="mb-1 block text-sm font-medium text-slate-700">Seats to add to “{seatTarget?.name}”</label>
+            <label htmlFor="add-seats" className="mb-1 block text-sm font-medium text-slate-700">
+              Seats to add to “{seatTarget?.name}”
+            </label>
             <Input id="add-seats" type="number" min={1} value={seats} onChange={(e) => setSeats(e.target.value)} />
           </div>
         }

@@ -50,9 +50,7 @@ test('books tickets and cancels the booking', async ({ page }) => {
   await page.route('**/api/auth/refresh', (route) =>
     route.fulfill({ json: { success: true, data: { accessToken: 'access-token', user } } }),
   );
-  await page.route('**/api/events/event-1', (route) =>
-    route.fulfill({ json: { success: true, data: event } }),
-  );
+  await page.route('**/api/events/event-1', (route) => route.fulfill({ json: { success: true, data: event } }));
   await page.route('**/api/events/event-1/book', (route) =>
     route.fulfill({ status: 201, json: { success: true, data: booking } }),
   );

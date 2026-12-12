@@ -6,7 +6,10 @@ const config: Config = {
   testMatch: ['**/*.test.tsx', '**/*.test.ts'],
   setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
   transform: {
-    '^.+\\.tsx?$': ['ts-jest', { tsconfig: '<rootDir>/tests/tsconfig.json', diagnostics: { exclude: ['**/lib/env.ts'] } }],
+    '^.+\\.tsx?$': [
+      'ts-jest',
+      { tsconfig: '<rootDir>/tests/tsconfig.json', diagnostics: { exclude: ['**/lib/env.ts'] } },
+    ],
   },
   moduleNameMapper: {
     '\\.(css)$': 'identity-obj-proxy',

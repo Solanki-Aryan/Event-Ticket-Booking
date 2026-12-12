@@ -12,7 +12,19 @@ const lastFilters = () => list.mock.calls[list.mock.calls.length - 1][0];
 
 beforeEach(() => {
   jest.resetAllMocks();
-  list.mockResolvedValue(page([makeEvent(), makeEvent({ id: 'e2', name: 'Jazz Evening', eventCode: 'JAZZ-1', category: 'Music', ticketPrice: 25, availableSeats: 3 })]));
+  list.mockResolvedValue(
+    page([
+      makeEvent(),
+      makeEvent({
+        id: 'e2',
+        name: 'Jazz Evening',
+        eventCode: 'JAZZ-1',
+        category: 'Music',
+        ticketPrice: 25,
+        availableSeats: 3,
+      }),
+    ]),
+  );
 });
 
 describe('Events dashboard', () => {
@@ -21,7 +33,7 @@ describe('Events dashboard', () => {
     expect((await screen.findAllByTestId('event-skeleton')).length).toBeGreaterThan(0);
     expect(await screen.findByText('Rock Night')).toBeInTheDocument();
     expect(screen.getByText('Jazz Evening')).toBeInTheDocument();
-    expect(screen.getByText('$49.99')).toBeInTheDocument();
+    expect(screen.getByText('₹49.99')).toBeInTheDocument();
     expect(screen.getByText('80 seats available')).toBeInTheDocument();
     expect(screen.getByText('Only 3 left')).toBeInTheDocument();
     expect(screen.queryAllByTestId('event-skeleton')).toHaveLength(0);
@@ -70,7 +82,17 @@ describe('Events dashboard', () => {
     await userEvent.type(screen.getByLabelText('Min price'), '10');
     await userEvent.type(screen.getByLabelText('Max price'), '60');
     await userEvent.selectOptions(screen.getByLabelText('Sort by'), 'price-desc');
-    await waitFor(() => expect(lastFilters()).toMatchObject({ category: 'Comedy', startDate: '2030-01-01', endDate: '2030-02-01', minPrice: '10', maxPrice: '60', sortBy: 'ticketPrice', order: 'desc' }));
+    await waitFor(() =>
+      expect(lastFilters()).toMatchObject({
+        category: 'Comedy',
+        startDate: '2030-01-01',
+        endDate: '2030-02-01',
+        minPrice: '10',
+        maxPrice: '60',
+        sortBy: 'ticketPrice',
+        order: 'desc',
+      }),
+    );
   });
 
   it('paginates', async () => {

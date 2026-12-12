@@ -8,7 +8,11 @@ jest.mock('../src/services/auth.service');
 jest.mock('../src/services/event.service');
 jest.mock('../src/services/booking.service');
 
-const serverError = (message: string) => Object.assign(new Error(message), { isAxiosError: true, response: { status: 409, data: { success: false, error: { code: 'INSUFFICIENT_SEATS', message } } } });
+const serverError = (message: string) =>
+  Object.assign(new Error(message), {
+    isAxiosError: true,
+    response: { status: 409, data: { success: false, error: { code: 'INSUFFICIENT_SEATS', message } } },
+  });
 
 beforeEach(() => {
   jest.resetAllMocks();
@@ -20,13 +24,13 @@ describe('Event details & booking flow', () => {
     renderApp('/events/e1');
     expect(await screen.findByRole('heading', { name: 'Rock Night' })).toBeInTheDocument();
     expect(screen.getByText('80 of 100')).toBeInTheDocument();
-    expect(screen.getByTestId('total-price')).toHaveTextContent('$49.99');
+    expect(screen.getByTestId('total-price')).toHaveTextContent('₹49.99');
 
     await userEvent.click(screen.getByRole('button', { name: /increase quantity/i }));
     await userEvent.click(screen.getByRole('button', { name: /increase quantity/i }));
-    expect(screen.getByTestId('total-price')).toHaveTextContent('$149.97');
+    expect(screen.getByTestId('total-price')).toHaveTextContent('₹149.97');
     await userEvent.click(screen.getByRole('button', { name: /decrease quantity/i }));
-    expect(screen.getByTestId('total-price')).toHaveTextContent('$99.98');
+    expect(screen.getByTestId('total-price')).toHaveTextContent('₹99.98');
   });
 
   it('never lets the quantity exceed the available seats', async () => {
@@ -40,13 +44,15 @@ describe('Event details & booking flow', () => {
   });
 
   it('confirms before booking, then shows the booking confirmation', async () => {
-    (bookingService.book as jest.Mock).mockResolvedValue(makeBooking({ id: 'booking-123', tickets: 2, totalPrice: 99.98 }));
+    (bookingService.book as jest.Mock).mockResolvedValue(
+      makeBooking({ id: 'booking-123', tickets: 2, totalPrice: 99.98 }),
+    );
     renderApp('/events/e1');
     await userEvent.click(await screen.findByRole('button', { name: /increase quantity/i }));
     await userEvent.click(screen.getByRole('button', { name: /book tickets/i }));
 
     const dialog = await screen.findByRole('dialog');
-    expect(dialog).toHaveTextContent('$99.98');
+    expect(dialog).toHaveTextContent('₹99.98');
     expect(bookingService.book).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole('button', { name: /confirm booking/i }));
 
@@ -80,7 +86,9 @@ describe('Event details & booking flow', () => {
   });
 
   it('disables booking for events that already started', async () => {
-    (eventService.get as jest.Mock).mockResolvedValue(makeEvent({ eventDate: new Date(Date.now() - 3600_000).toISOString() }));
+    (eventService.get as jest.Mock).mockResolvedValue(
+      makeEvent({ eventDate: new Date(Date.now() - 3600_000).toISOString() }),
+    );
     renderApp('/events/e1');
     expect(await screen.findByText(/already started/i, { selector: 'div' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /book tickets/i })).not.toBeInTheDocument();
@@ -99,17 +107,27 @@ describe('My bookings & cancellation', () => {
   const list = bookingService.listMine as jest.Mock;
 
   it('lists history with status, ticket count and total price', async () => {
-    list.mockResolvedValue(page([
-      makeBooking(),
-      makeBooking({ id: 'b2', status: 'CANCELLED', canCancel: false, tickets: 1, totalPrice: 49.99, cancelledAt: '2026-12-02T10:00:00Z', event: { ...makeBooking().event, name: 'Jazz Evening' } }),
-    ]));
+    list.mockResolvedValue(
+      page([
+        makeBooking(),
+        makeBooking({
+          id: 'b2',
+          status: 'CANCELLED',
+          canCancel: false,
+          tickets: 1,
+          totalPrice: 49.99,
+          cancelledAt: '2026-12-02T10:00:00Z',
+          event: { ...makeBooking().event, name: 'Jazz Evening' },
+        }),
+      ]),
+    );
     renderApp('/bookings');
     const items = await screen.findAllByTestId('booking-item');
     expect(items).toHaveLength(2);
     expect(within(items[0]).getByText('Confirmed')).toBeInTheDocument();
-    expect(items[0]).toHaveTextContent('2 tickets × $49.99 = $99.98');
+    expect(items[0]).toHaveTextContent('2 tickets × ₹49.99 = ₹99.98');
     expect(within(items[1]).getByText('Cancelled')).toBeInTheDocument();
-    expect(items[1]).toHaveTextContent('1 ticket × $49.99');
+    expect(items[1]).toHaveTextContent('1 ticket × ₹49.99');
   });
 
   it('offers cancellation only when eligible', async () => {
@@ -120,7 +138,9 @@ describe('My bookings & cancellation', () => {
   });
 
   it('cancels after confirmation and refreshes the list', async () => {
-    list.mockResolvedValueOnce(page([makeBooking()])).mockResolvedValue(page([makeBooking({ status: 'CANCELLED', canCancel: false })]));
+    list
+      .mockResolvedValueOnce(page([makeBooking()]))
+      .mockResolvedValue(page([makeBooking({ status: 'CANCELLED', canCancel: false })]));
     (bookingService.cancel as jest.Mock).mockResolvedValue(makeBooking({ status: 'CANCELLED' }));
     renderApp('/bookings');
     await userEvent.click(await screen.findByRole('button', { name: /cancel booking/i }));

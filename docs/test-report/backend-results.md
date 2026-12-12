@@ -1,10 +1,10 @@
 # backend test report
 
-Generated: 2026-12-11T18:43:10.561Z
+Generated: 2026-12-12T08:27:47.560Z
 
 | Total tests | Passed | Failed | Skipped | Suites |
 |---|---|---|---|---|
-| 138 | 138 | 0 | 0 | 7 |
+| 145 | 145 | 0 | 0 | 13 |
 
 ## Coverage (overall)
 

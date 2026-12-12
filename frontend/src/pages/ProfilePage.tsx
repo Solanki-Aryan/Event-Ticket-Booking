@@ -22,7 +22,10 @@ export function ProfilePage() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting, isDirty },
-  } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { firstName: user?.firstName ?? '', lastName: user?.lastName ?? '' } });
+  } = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: { firstName: user?.firstName ?? '', lastName: user?.lastName ?? '' },
+  });
 
   if (!user) return null;
   const onSubmit = handleSubmit(async (values) => {
@@ -45,11 +48,21 @@ export function ProfilePage() {
         <Badge tone={user.role === 'ADMIN' ? 'indigo' : 'slate'}>{user.role}</Badge>
       </div>
       <form onSubmit={onSubmit} noValidate className="card space-y-4 p-5">
-        <Field label="First name" htmlFor="firstName" error={errors.firstName?.message}><Input id="firstName" {...register('firstName')} /></Field>
-        <Field label="Last name" htmlFor="lastName" error={errors.lastName?.message}><Input id="lastName" {...register('lastName')} /></Field>
+        <Field label="First name" htmlFor="firstName" error={errors.firstName?.message}>
+          <Input id="firstName" {...register('firstName')} />
+        </Field>
+        <Field label="Last name" htmlFor="lastName" error={errors.lastName?.message}>
+          <Input id="lastName" {...register('lastName')} />
+        </Field>
         <div className="flex justify-between">
-          <Link to="/bookings"><Button type="button" variant="secondary">My bookings</Button></Link>
-          <Button type="submit" loading={isSubmitting} disabled={!isDirty}>Save changes</Button>
+          <Link to="/bookings">
+            <Button type="button" variant="secondary">
+              My bookings
+            </Button>
+          </Link>
+          <Button type="submit" loading={isSubmitting} disabled={!isDirty}>
+            Save changes
+          </Button>
         </div>
       </form>
     </div>

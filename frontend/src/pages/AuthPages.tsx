@@ -14,7 +14,9 @@ function AuthShell({ title, subtitle, children }: { title: string; subtitle: str
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-50 via-white to-purple-50 px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
-          <div className="text-4xl" aria-hidden>🎟️</div>
+          <div className="text-4xl" aria-hidden>
+            🎟️
+          </div>
           <h1 className="mt-2 text-2xl font-bold text-slate-900">{title}</h1>
           <p className="text-sm text-slate-500">{subtitle}</p>
         </div>
@@ -56,17 +58,26 @@ export function LoginPage() {
   return (
     <AuthShell title="Welcome back" subtitle="Log in to book your next event">
       <form onSubmit={onSubmit} noValidate className="space-y-4">
-        {serverError && <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{serverError}</div>}
+        {serverError && (
+          <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            {serverError}
+          </div>
+        )}
         <Field label="E-mail" htmlFor="email" error={errors.email?.message}>
           <Input id="email" type="email" autoComplete="email" {...register('email')} />
         </Field>
         <Field label="Password" htmlFor="password" error={errors.password?.message}>
           <Input id="password" type="password" autoComplete="current-password" {...register('password')} />
         </Field>
-        <Button type="submit" className="w-full" loading={isSubmitting}>Log in</Button>
+        <Button type="submit" className="w-full" loading={isSubmitting}>
+          Log in
+        </Button>
       </form>
       <p className="mt-4 text-center text-sm text-slate-500">
-        New here? <Link to="/register" className="font-semibold text-brand-600 hover:underline">Create an account</Link>
+        New here?{' '}
+        <Link to="/register" className="font-semibold text-brand-600 hover:underline">
+          Create an account
+        </Link>
       </p>
     </AuthShell>
   );
@@ -114,7 +125,11 @@ export function RegisterPage() {
   return (
     <AuthShell title="Create your account" subtitle="It takes less than a minute">
       <form onSubmit={onSubmit} noValidate className="space-y-4">
-        {serverError && <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{serverError}</div>}
+        {serverError && (
+          <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            {serverError}
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First name" htmlFor="firstName" error={errors.firstName?.message}>
             <Input id="firstName" autoComplete="given-name" {...register('firstName')} />
@@ -126,16 +141,26 @@ export function RegisterPage() {
         <Field label="E-mail" htmlFor="email" error={errors.email?.message}>
           <Input id="email" type="email" autoComplete="email" {...register('email')} />
         </Field>
-        <Field label="Password" htmlFor="password" error={errors.password?.message} hint="8+ characters with a letter and a digit">
+        <Field
+          label="Password"
+          htmlFor="password"
+          error={errors.password?.message}
+          hint="8+ characters with a letter and a digit"
+        >
           <Input id="password" type="password" autoComplete="new-password" {...register('password')} />
         </Field>
         <Field label="Confirm password" htmlFor="confirmPassword" error={errors.confirmPassword?.message}>
           <Input id="confirmPassword" type="password" autoComplete="new-password" {...register('confirmPassword')} />
         </Field>
-        <Button type="submit" className="w-full" loading={isSubmitting}>Create account</Button>
+        <Button type="submit" className="w-full" loading={isSubmitting}>
+          Create account
+        </Button>
       </form>
       <p className="mt-4 text-center text-sm text-slate-500">
-        Already registered? <Link to="/login" className="font-semibold text-brand-600 hover:underline">Log in</Link>
+        Already registered?{' '}
+        <Link to="/login" className="font-semibold text-brand-600 hover:underline">
+          Log in
+        </Link>
       </p>
     </AuthShell>
   );

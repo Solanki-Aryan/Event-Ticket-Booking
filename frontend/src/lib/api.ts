@@ -70,7 +70,8 @@ export interface ApiErrorBody {
 export function getErrorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
   if (axios.isAxiosError<ApiErrorBody>(error)) {
     const body = error.response?.data?.error;
-    if (body?.details?.length) return `${body.message}: ${body.details.map((d) => `${d.path} ${d.message}`).join('; ')}`;
+    if (body?.details?.length)
+      return `${body.message}: ${body.details.map((d) => `${d.path} ${d.message}`).join('; ')}`;
     if (body?.message) return body.message;
     if (!error.response) return 'Cannot reach the server. Check your connection.';
   }

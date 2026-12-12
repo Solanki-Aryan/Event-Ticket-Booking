@@ -12,14 +12,25 @@ jest.mock('../src/services/booking.service');
 
 describe('helpers', () => {
   it('formats prices and dates', () => {
-    expect(formatPrice(1234.5)).toBe('$1,234.50');
+    expect(formatPrice(1234.5)).toBe('₹1,234.50');
     expect(hasStarted(new Date(Date.now() - 1000).toISOString())).toBe(true);
     expect(hasStarted(new Date(Date.now() + 60000).toISOString())).toBe(false);
     expect(toDateTimeLocal('2030-05-06T07:08:00')).toBe('2030-05-06T07:08');
   });
 
   it('extracts API error messages and codes', () => {
-    const axiosError = Object.assign(new Error('x'), { isAxiosError: true, response: { data: { error: { code: 'VALIDATION_ERROR', message: 'Validation failed', details: [{ path: 'email', message: 'Invalid' }] } } } });
+    const axiosError = Object.assign(new Error('x'), {
+      isAxiosError: true,
+      response: {
+        data: {
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Validation failed',
+            details: [{ path: 'email', message: 'Invalid' }],
+          },
+        },
+      },
+    });
     expect(getErrorMessage(axiosError)).toBe('Validation failed: email Invalid');
     expect(getErrorCode(axiosError)).toBe('VALIDATION_ERROR');
     expect(getErrorMessage(Object.assign(new Error('x'), { isAxiosError: true }))).toMatch(/cannot reach the server/i);
@@ -38,6 +49,8 @@ describe('Profile page', () => {
     await userEvent.clear(input);
     await userEvent.type(input, 'Alicia');
     await userEvent.click(screen.getByRole('button', { name: /save changes/i }));
-    await waitFor(() => expect(authService.updateProfile).toHaveBeenCalledWith({ firstName: 'Alicia', lastName: 'Anderson' }));
+    await waitFor(() =>
+      expect(authService.updateProfile).toHaveBeenCalledWith({ firstName: 'Alicia', lastName: 'Anderson' }),
+    );
   });
 });

@@ -1,12 +1,17 @@
 {
-  "generatedAt": "2026-12-12T06:59:34.210Z",
+  "generatedAt": "2026-12-12T09:10:39.315Z",
   "suite": "frontend",
   "totalTests": 50,
-  "passedTests": 21,
-  "failedTests": 29,
+  "passedTests": 50,
+  "failedTests": 0,
   "skippedTests": 0,
   "totalSuites": 7,
-  "failedSuites": 5,
-  "durationMs": 41944,
-  "coverage": null
+  "failedSuites": 0,
+  "durationMs": 21557,
+  "coverage": {
+    "statements": 86.81,
+    "branches": 74.22,
+    "functions": 78.04,
+    "lines": 88.82
+  }
 }

@@ -1,6 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import { Client } from 'pg';
+import dotenv from 'dotenv';
+
+dotenv.config({ path: '.env' });
 
 /**
  * Creates an isolated PostgreSQL test database and applies every migration in

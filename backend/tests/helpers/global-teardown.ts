@@ -9,9 +9,7 @@ export default async function globalTeardown(): Promise<void> {
   const testUrl = new URL(testDatabaseUrl);
   const dbName = testUrl.pathname.replace('/', '');
   if (!/^[a-z0-9_]+$/i.test(dbName) || !dbName.includes('test')) {
-    throw new Error(
-      `Refusing to tear down database "${dbName}" (name must contain "test")`,
-    );
+    throw new Error(`Refusing to tear down database "${dbName}" (name must contain "test")`);
   }
 
   const adminUrl = new URL(testUrl.toString());

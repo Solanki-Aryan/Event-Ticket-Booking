@@ -43,9 +43,7 @@ class TestRunReporter {
       path.join(outDir, `${name}-results.md`),
       `# ${name} test report\n\nGenerated: ${summary.generatedAt}\n\n| Total | Passed | Failed | Skipped | Suites |\n|---|---|---|---|---|\n| ${summary.totalTests} | ${summary.passedTests} | ${summary.failedTests} | ${summary.skippedTests} | ${summary.totalSuites} |${cov}\n`,
     );
-
   }
 }
 
 module.exports = TestRunReporter;
-

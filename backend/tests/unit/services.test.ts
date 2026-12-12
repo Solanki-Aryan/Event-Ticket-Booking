@@ -40,25 +40,23 @@ describe('BookingService business rules (repositories mocked)', () => {
       releaseSeats: jest.fn(),
     };
     const bookings = {
-      create: jest
-        .fn()
-        .mockImplementation(async (d) => ({
-          ...d,
-          id: 'b1',
-          status: 'CONFIRMED',
-          bookedAt: NOW,
-          cancelledAt: null,
-          createdAt: NOW,
-          updatedAt: NOW,
-          event: {
-            id: 'e1',
-            eventCode: 'E1',
-            name: 'n',
-            venue: 'v',
-            eventDate: new Date('2030-02-01'),
-            imageUrl: null,
-          },
-        })),
+      create: jest.fn().mockImplementation(async (d) => ({
+        ...d,
+        id: 'b1',
+        status: 'CONFIRMED',
+        bookedAt: NOW,
+        cancelledAt: null,
+        createdAt: NOW,
+        updatedAt: NOW,
+        event: {
+          id: 'e1',
+          eventCode: 'E1',
+          name: 'n',
+          venue: 'v',
+          eventDate: new Date('2030-02-01'),
+          imageUrl: null,
+        },
+      })),
       findByIdWithEvent: jest.fn(),
       listByUser: jest.fn(),
       markCancelled: jest.fn(),

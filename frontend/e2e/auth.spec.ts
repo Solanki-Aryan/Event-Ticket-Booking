@@ -13,9 +13,7 @@ const user = {
 
 test('registers, logs out, and logs back in', async ({ page }) => {
   await page.route('**/api/auth/refresh', (route) => route.fulfill({ status: 401 }));
-  await page.route('**/api/auth/register', (route) =>
-    route.fulfill({ json: { success: true, data: user } }),
-  );
+  await page.route('**/api/auth/register', (route) => route.fulfill({ json: { success: true, data: user } }));
   await page.route('**/api/auth/login', (route) =>
     route.fulfill({
       json: {

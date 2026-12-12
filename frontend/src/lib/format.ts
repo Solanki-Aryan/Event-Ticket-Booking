@@ -1,11 +1,11 @@
 export const formatPrice = (value: number): string =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'INR' }).format(value);
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
 
 export const formatDateTime = (iso: string): string =>
-  new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
 export const formatDate = (iso: string): string =>
-  new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(iso));
+  new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(iso));
 
 export const hasStarted = (iso: string, now = Date.now()): boolean => new Date(iso).getTime() <= now;
 

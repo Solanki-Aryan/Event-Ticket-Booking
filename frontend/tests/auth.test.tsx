@@ -9,7 +9,10 @@ jest.mock('../src/services/event.service');
 jest.mock('../src/services/booking.service');
 
 const serverError = (code: string, message: string) =>
-  Object.assign(new Error(message), { isAxiosError: true, response: { status: 400, data: { success: false, error: { code, message } } } });
+  Object.assign(new Error(message), {
+    isAxiosError: true,
+    response: { status: 400, data: { success: false, error: { code, message } } },
+  });
 
 beforeEach(() => {
   jest.resetAllMocks();
@@ -47,13 +50,22 @@ describe('Registration form', () => {
     await userEvent.type(screen.getByLabelText('Confirm password'), 'AlicePassw0rd');
     await userEvent.click(screen.getByRole('button', { name: /create account/i }));
 
-    await waitFor(() => expect(authService.register).toHaveBeenCalledWith({ firstName: 'Alice', lastName: 'Anderson', email: 'alice@example.test', password: 'AlicePassw0rd' }));
+    await waitFor(() =>
+      expect(authService.register).toHaveBeenCalledWith({
+        firstName: 'Alice',
+        lastName: 'Anderson',
+        email: 'alice@example.test',
+        password: 'AlicePassw0rd',
+      }),
+    );
     expect(authService.login).toHaveBeenCalledWith('alice@example.test', 'AlicePassw0rd');
     expect(await screen.findByRole('heading', { name: /upcoming events/i })).toBeInTheDocument();
   });
 
   it('shows the server error, e.g. a duplicate e-mail', async () => {
-    (authService.register as jest.Mock).mockRejectedValue(serverError('EMAIL_ALREADY_EXISTS', 'An account with this e-mail already exists'));
+    (authService.register as jest.Mock).mockRejectedValue(
+      serverError('EMAIL_ALREADY_EXISTS', 'An account with this e-mail already exists'),
+    );
     renderApp('/register', null);
     await userEvent.type(await screen.findByLabelText('First name'), 'A');
     await userEvent.type(screen.getByLabelText('Last name'), 'B');
@@ -86,7 +98,9 @@ describe('Login form', () => {
   });
 
   it('shows an error for invalid credentials and stays on the page', async () => {
-    (authService.login as jest.Mock).mockRejectedValue(serverError('INVALID_CREDENTIALS', 'Invalid e-mail or password'));
+    (authService.login as jest.Mock).mockRejectedValue(
+      serverError('INVALID_CREDENTIALS', 'Invalid e-mail or password'),
+    );
     renderApp('/login', null);
     await userEvent.type(await screen.findByLabelText('E-mail'), 'alice@example.test');
     await userEvent.type(screen.getByLabelText('Password'), 'wrong');

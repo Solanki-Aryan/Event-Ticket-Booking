@@ -8,7 +8,10 @@ describe('CacheService', () => {
   it('serves cached values and invalidates a namespace', async () => {
     const store = new FakeKeyValueStore();
     const cache = new CacheService(store, logger);
-    const loader = jest.fn().mockResolvedValueOnce({ value: 1 }).mockResolvedValueOnce({ value: 2 });
+    const loader = jest
+      .fn()
+      .mockResolvedValueOnce({ value: 1 })
+      .mockResolvedValueOnce({ value: 2 });
 
     expect(await cache.wrap('events', 'list', 60, loader)).toEqual({ value: 1 });
     expect(await cache.wrap('events', 'list', 60, loader)).toEqual({ value: 1 });

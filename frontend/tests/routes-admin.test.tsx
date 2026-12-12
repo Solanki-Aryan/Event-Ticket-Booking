@@ -93,7 +93,15 @@ describe('Admin dashboard', () => {
   });
 
   it('shows the API error when deletion is refused', async () => {
-    (eventService.remove as jest.Mock).mockRejectedValue(Object.assign(new Error('x'), { isAxiosError: true, response: { status: 409, data: { error: { code: 'EVENT_HAS_BOOKINGS', message: 'This event has bookings and cannot be deleted' } } } }));
+    (eventService.remove as jest.Mock).mockRejectedValue(
+      Object.assign(new Error('x'), {
+        isAxiosError: true,
+        response: {
+          status: 409,
+          data: { error: { code: 'EVENT_HAS_BOOKINGS', message: 'This event has bookings and cannot be deleted' } },
+        },
+      }),
+    );
     renderApp('/admin', admin);
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Rock Night' }));
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /delete event/i }));
@@ -118,7 +126,11 @@ describe('Admin dashboard', () => {
     await userEvent.type(screen.getByLabelText('Description'), 'Great show');
     await userEvent.click(screen.getByRole('button', { name: 'Create event' }));
 
-    await waitFor(() => expect(eventService.create).toHaveBeenCalledWith(expect.objectContaining({ eventCode: 'NEW-1', ticketPrice: 19.5, totalSeats: 50, imageUrl: null })));
+    await waitFor(() =>
+      expect(eventService.create).toHaveBeenCalledWith(
+        expect.objectContaining({ eventCode: 'NEW-1', ticketPrice: 19.5, totalSeats: 50, imageUrl: null }),
+      ),
+    );
   });
 
   it('pre-fills the edit form, locks the event code and saves changes', async () => {
@@ -131,7 +143,9 @@ describe('Admin dashboard', () => {
     await userEvent.clear(name);
     await userEvent.type(name, 'Rock Night 2');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
-    await waitFor(() => expect(eventService.update).toHaveBeenCalledWith('e1', expect.objectContaining({ name: 'Rock Night 2' })));
+    await waitFor(() =>
+      expect(eventService.update).toHaveBeenCalledWith('e1', expect.objectContaining({ name: 'Rock Night 2' })),
+    );
     expect((eventService.update as jest.Mock).mock.calls[0][1]).not.toHaveProperty('eventCode');
   });
 });

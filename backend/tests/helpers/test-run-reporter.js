@@ -52,7 +52,10 @@ class TestRunReporter {
         await client.db('etbs_test_fixtures').collection('test_runs').insertOne(summary);
         await client.close();
       } catch (error) {
-        console.warn('[test-run-reporter] MongoDB not reachable, run summary not stored:', error.message);
+        console.warn(
+          '[test-run-reporter] MongoDB not reachable, run summary not stored:',
+          error.message,
+        );
       }
     }
   }

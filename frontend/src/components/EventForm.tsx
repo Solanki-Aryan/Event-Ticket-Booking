@@ -6,15 +6,30 @@ import { EventInput, EventItem } from '../types';
 import { Button, Field, Input, Textarea } from './ui/ui';
 
 const schema = z.object({
-  eventCode: z.string().trim().regex(/^[A-Za-z0-9_-]{3,50}$/, 'Use 3-50 letters, digits, "-" or "_"'),
+  eventCode: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9_-]{3,50}$/, 'Use 3-50 letters, digits, "-" or "_"'),
   name: z.string().trim().min(1, 'Name is required').max(200),
   description: z.string().trim().min(1, 'Description is required').max(5000),
   venue: z.string().trim().min(1, 'Venue is required').max(200),
   category: z.string().trim().min(1, 'Category is required').max(100),
-  eventDate: z.string().min(1, 'Date and time are required').refine((v) => new Date(v).getTime() > Date.now(), 'Event date must be in the future'),
-  ticketPrice: z.coerce.number({ invalid_type_error: 'Enter a price' }).min(0, 'Price cannot be negative').refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, 'At most 2 decimals'),
-  totalSeats: z.coerce.number({ invalid_type_error: 'Enter the seat count' }).int('Must be a whole number').min(1, 'At least 1 seat'),
-  imageUrl: z.string().trim().refine((v) => v === '' || /^https?:\/\/.+/i.test(v), 'Must be an http(s) URL'),
+  eventDate: z
+    .string()
+    .min(1, 'Date and time are required')
+    .refine((v) => new Date(v).getTime() > Date.now(), 'Event date must be in the future'),
+  ticketPrice: z.coerce
+    .number({ invalid_type_error: 'Enter a price' })
+    .min(0, 'Price cannot be negative')
+    .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, 'At most 2 decimals'),
+  totalSeats: z.coerce
+    .number({ invalid_type_error: 'Enter the seat count' })
+    .int('Must be a whole number')
+    .min(1, 'At least 1 seat'),
+  imageUrl: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || /^https?:\/\/.+/i.test(v), 'Must be an http(s) URL'),
 });
 type FormValues = z.infer<typeof schema>;
 
@@ -52,7 +67,12 @@ export function EventForm({ initial, submitLabel, onSubmit }: Props) {
 
   return (
     <form onSubmit={submit} noValidate className="card grid gap-5 p-6 sm:grid-cols-2">
-      <Field label="Event code" htmlFor="eventCode" error={errors.eventCode?.message} hint={initial ? 'The code cannot be changed' : 'Unique, e.g. ROCK-2027'}>
+      <Field
+        label="Event code"
+        htmlFor="eventCode"
+        error={errors.eventCode?.message}
+        hint={initial ? 'The code cannot be changed' : 'Unique, e.g. ROCK-2027'}
+      >
         <Input id="eventCode" disabled={!!initial} {...register('eventCode')} />
       </Field>
       <Field label="Event name" htmlFor="name" error={errors.name?.message}>
@@ -64,7 +84,9 @@ export function EventForm({ initial, submitLabel, onSubmit }: Props) {
       <Field label="Category" htmlFor="category" error={errors.category?.message}>
         <Input id="category" list="categories" {...register('category')} />
         <datalist id="categories">
-          {['Music', 'Conference', 'Comedy', 'Theatre', 'Festival', 'Workshop', 'Sports'].map((c) => <option key={c} value={c} />)}
+          {['Music', 'Conference', 'Comedy', 'Theatre', 'Festival', 'Workshop', 'Sports'].map((c) => (
+            <option key={c} value={c} />
+          ))}
         </datalist>
       </Field>
       <Field label="Date & time" htmlFor="eventDate" error={errors.eventDate?.message}>
@@ -73,7 +95,12 @@ export function EventForm({ initial, submitLabel, onSubmit }: Props) {
       <Field label="Ticket price (USD)" htmlFor="ticketPrice" error={errors.ticketPrice?.message}>
         <Input id="ticketPrice" type="number" step="0.01" min="0" {...register('ticketPrice')} />
       </Field>
-      <Field label="Total seats" htmlFor="totalSeats" error={errors.totalSeats?.message} hint={initial ? 'Cannot be lower than seats already sold' : undefined}>
+      <Field
+        label="Total seats"
+        htmlFor="totalSeats"
+        error={errors.totalSeats?.message}
+        hint={initial ? 'Cannot be lower than seats already sold' : undefined}
+      >
         <Input id="totalSeats" type="number" min="1" step="1" {...register('totalSeats')} />
       </Field>
       <Field label="Image URL (optional)" htmlFor="imageUrl" error={errors.imageUrl?.message}>
@@ -85,7 +112,9 @@ export function EventForm({ initial, submitLabel, onSubmit }: Props) {
         </Field>
       </div>
       <div className="flex justify-end sm:col-span-2">
-        <Button type="submit" loading={isSubmitting}>{submitLabel}</Button>
+        <Button type="submit" loading={isSubmitting}>
+          {submitLabel}
+        </Button>
       </div>
     </form>
   );
