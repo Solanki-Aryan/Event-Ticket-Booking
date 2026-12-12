@@ -1,22 +1,32 @@
-import { useState } from 'react';
-import { Button, Card, ConfirmDialog } from '../components/ui/ui';
-
-const initialBookings = [
-  { id: 'b1', eventName: 'Rock Night', tickets: 2, total: 99.98, status: 'CONFIRMED' },
-  { id: 'b2', eventName: 'Jazz Evening', tickets: 1, total: 25, status: 'CANCELLED' },
-];
+import { useEffect, useState } from 'react';
+import { Button, Card, ConfirmDialog, Select } from '../components/ui/ui';
+import { bookingService } from '../services/booking.service';
+import { Booking, BookingStatus } from '../types';
 
 export function MyBookingsPage() {
-  const [bookings, setBookings] = useState(initialBookings);
-  const [toCancel, setToCancel] = useState<(typeof initialBookings)[number] | null>(null);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [status, setStatus] = useState<BookingStatus | ''>('');
+  const [toCancel, setToCancel] = useState<Booking | null>(null);
+  const [error, setError] = useState('');
 
-  const cancelBooking = () => {
+  useEffect(() => {
+    let active = true;
+    bookingService.listMine(1, status || undefined)
+      .then((result) => {
+        if (active) setBookings(result.items);
+      })
+      .catch((caught) => {
+        if (active) setError(caught instanceof Error ? caught.message : 'Unable to load bookings.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [status]);
+
+  const cancelBooking = async () => {
     if (!toCancel) return;
-    setBookings((current) =>
-      current.map((booking) =>
-        booking.id === toCancel.id ? { ...booking, status: 'CANCELLED' } : booking,
-      ),
-    );
+    const updated = await bookingService.cancel(toCancel.id);
+    setBookings((current) => current.map((booking) => booking.id === updated.id ? updated : booking));
     setToCancel(null);
   };
 
@@ -24,14 +34,20 @@ export function MyBookingsPage() {
     <section>
       <h1 className="text-2xl font-bold text-slate-900">My bookings</h1>
       <p className="mt-1 text-sm text-slate-500">View your ticket history and cancel eligible bookings.</p>
+      <Select aria-label="Booking status" className="mt-4 max-w-xs" value={status} onChange={(event) => setStatus(event.target.value as BookingStatus | '')}>
+        <option value="">All bookings</option>
+        <option value="CONFIRMED">Confirmed</option>
+        <option value="CANCELLED">Cancelled</option>
+      </Select>
       <div className="mt-6 space-y-4">
         {bookings.map((booking) => (
           <Card key={booking.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-semibold text-slate-900">{booking.eventName}</h2>
-              <p className="mt-1 text-sm text-slate-500">{booking.tickets} ticket(s) · ${booking.total.toFixed(2)}</p>
+              <h2 className="font-semibold text-slate-900">{booking.event.name}</h2>
+              <p className="mt-1 text-sm text-slate-500">{booking.tickets} ticket(s) · ${booking.totalPrice.toFixed(2)}</p>
               <p className="mt-1 text-xs font-medium text-slate-600">{booking.status}</p>
             </div>
+            {error && <p role="alert" className="mt-4 text-sm font-medium text-rose-600">{error}</p>}
             {booking.status === 'CONFIRMED' && (
               <Button variant="danger" onClick={() => setToCancel(booking)}>Cancel booking</Button>
             )}
@@ -41,10 +57,10 @@ export function MyBookingsPage() {
       <ConfirmDialog
         open={!!toCancel}
         title="Cancel this booking?"
-        message={toCancel && <>Cancel {toCancel.tickets} ticket(s) for <strong>{toCancel.eventName}</strong>?</>}
+        message={toCancel && <>Cancel {toCancel.tickets} ticket(s) for <strong>{toCancel.event.name}</strong>?</>}
         confirmLabel="Yes, cancel booking"
         tone="danger"
-        onConfirm={cancelBooking}
+        onConfirm={() => void cancelBooking()}
         onCancel={() => setToCancel(null)}
       />
     </section>

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button, Card, ConfirmDialog } from '../components/ui/ui';
+import { bookingService } from '../services/booking.service';
 import { eventService } from '../services/event.service';
-import { EventItem } from '../types';
+import { Booking, EventItem } from '../types';
 
 export function EventDetailsPage() {
   const { id = '' } = useParams();
@@ -11,7 +12,8 @@ export function EventDetailsPage() {
   const [error, setError] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [confirming, setConfirming] = useState(false);
-  const [confirmation, setConfirmation] = useState(false);
+  const [confirmation, setConfirmation] = useState<Booking | null>(null);
+  const [bookingError, setBookingError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -47,6 +49,17 @@ export function EventDetailsPage() {
     setQuantity(Math.min(maxQuantity, Math.max(1, Math.trunc(value))));
   };
 
+  const confirmBooking = async () => {
+    setBookingError('');
+    try {
+      const result = await bookingService.book(event.id, quantity);
+      setConfirmation(result);
+      setConfirming(false);
+    } catch (caught) {
+      setBookingError(caught instanceof Error ? caught.message : 'Unable to complete booking.');
+    }
+  };
+
   return (
     <article className="mx-auto max-w-3xl">
       <Link to="/events" className="text-sm font-semibold text-brand-600">← Back to events</Link>
@@ -67,9 +80,10 @@ export function EventDetailsPage() {
         <p className="mt-4 text-lg font-semibold text-slate-900">Total: ${total.toFixed(2)}</p>
         {confirmation && (
           <p role="status" className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm font-medium text-emerald-700">
-            Booking confirmed for {quantity} ticket(s).
+            Booking confirmed for {confirmation.tickets} ticket(s).
           </p>
         )}
+        {bookingError && <p role="alert" className="mt-4 text-sm font-medium text-rose-600">{bookingError}</p>}
         <Button className="mt-4 w-full" onClick={() => setConfirming(true)}>Book tickets</Button>
       </Card>
       <ConfirmDialog
@@ -77,10 +91,7 @@ export function EventDetailsPage() {
         title="Confirm your booking"
         message={<>You are booking <strong>{quantity}</strong> ticket(s) for <strong>{event.name}</strong>. Total: <strong>${total.toFixed(2)}</strong>.</>}
         confirmLabel="Confirm booking"
-        onConfirm={() => {
-          setConfirmation(true);
-          setConfirming(false);
-        }}
+        onConfirm={() => void confirmBooking()}
         onCancel={() => setConfirming(false)}
       />
     </article>
