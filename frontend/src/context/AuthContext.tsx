@@ -17,7 +17,7 @@ interface AuthContextValue {
   loading: boolean;
   isAdmin: boolean;
   login(email: string, password: string): Promise<AuthUser>;
-  logout(): void;
+  logout(): Promise<void>;
   setUser(user: AuthUser | null): void;
 }
 
@@ -47,8 +47,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return authenticatedUser;
   }, []);
 
-  const logout = useCallback(() => {
-    setUser(null);
+  const logout = useCallback(async () => {
+    try {
+      await authService.logout();
+    } finally {
+      setUser(null);
+    }
   }, []);
 
   const value = useMemo<AuthContextValue>(
