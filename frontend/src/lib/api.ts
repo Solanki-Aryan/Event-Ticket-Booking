@@ -1,6 +1,5 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
-
-const API_URL = import.meta.env.VITE_API_URL ?? '/api';
+import { API_URL } from './env';
 
 /** The access token lives in memory only (never localStorage) to limit XSS exposure. */
 let accessToken: string | null = null;
