@@ -8,6 +8,7 @@ import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
+import { UpdateEventPage } from './pages/UpdateEventPage';
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/admin" element={<main><h1>Admin dashboard</h1></main>} />
           <Route path="/admin/events/new" element={<CreateEventPage />} />
+          <Route path="/admin/events/:id/edit" element={<UpdateEventPage />} />
         </Route>
       </Route>
       <Route path="*" element={<main><h1>Page not found</h1></main>} />
