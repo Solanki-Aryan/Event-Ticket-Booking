@@ -1,0 +1,100 @@
+// Event Ticket Booking System - PostgreSQL schema (Prisma 7)
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+  runtime      = "nodejs"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  firstName     String         @db.VarChar(100)
+  lastName      String         @db.VarChar(100)
+  email         String         @unique @db.VarChar(255)
+  password      String         @db.VarChar(255) // bcrypt hash only
+  role          Role           @default(USER)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+  bookings      Booking[]
+  refreshTokens RefreshToken[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model Event {
+  id             String    @id @default(uuid()) @db.Uuid
+  eventCode      String    @unique @db.VarChar(50)
+  name           String    @db.VarChar(200)
+  description    String
+  venue          String    @db.VarChar(200)
+  category       String    @db.VarChar(100)
+  eventDate      DateTime  @db.Timestamptz(3)
+  ticketPrice    Decimal   @db.Decimal(10, 2)
+  totalSeats     Int
+  availableSeats Int
+  imageUrl       String?   @db.VarChar(2048)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+  bookings       Booking[]
+
+  @@index([eventDate])
+  @@index([category])
+  @@index([venue])
+  @@index([name])
+  @@index([ticketPrice])
+  @@map("events")
+}
+
+model Booking {
+  id                   String        @id @default(uuid()) @db.Uuid
+  userId               String        @db.Uuid
+  eventId              String        @db.Uuid
+  tickets              Int
+  ticketPriceAtBooking Decimal       @db.Decimal(10, 2)
+  totalPrice           Decimal       @db.Decimal(12, 2)
+  status               BookingStatus @default(CONFIRMED)
+  bookedAt             DateTime      @default(now()) @db.Timestamptz(3)
+  cancelledAt          DateTime?     @db.Timestamptz(3)
+  createdAt            DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime      @updatedAt @db.Timestamptz(3)
+  user                 User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event                Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([userId, bookedAt])
+  @@index([eventId])
+  @@index([status])
+  @@map("bookings")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  sessionId String    @db.Uuid // token "family": all rotated tokens of one login share it
+  tokenHash String    @unique @db.VarChar(64) // SHA-256 hex of the raw token
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
