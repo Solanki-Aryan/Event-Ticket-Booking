@@ -8,6 +8,7 @@ import { HomePage } from './pages/HomePage';
 import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { UpdateEventPage } from './pages/UpdateEventPage';
@@ -35,7 +36,7 @@ export default function App() {
           <Route path="/admin/events/:id/edit" element={<UpdateEventPage />} />
         </Route>
       </Route>
-      <Route path="*" element={<main><h1>Page not found</h1></main>} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }
