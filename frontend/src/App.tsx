@@ -17,6 +17,11 @@ export default function App() {
           <Route path="/profile" element={<main><h1>Profile</h1></main>} />
         </Route>
       </Route>
+      <Route element={<ProtectedRoute role="ADMIN" />}>
+        <Route element={<Layout />}>
+          <Route path="/admin" element={<main><h1>Admin dashboard</h1></main>} />
+        </Route>
+      </Route>
       <Route path="*" element={<main><h1>Page not found</h1></main>} />
     </Routes>
   );
