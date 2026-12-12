@@ -1,22 +1,30 @@
 import { FormEvent, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Field, Input } from '../components/ui/ui';
+import { useAuth } from '../context/AuthContext';
+import { getErrorMessage } from '../lib/api';
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitted(false);
+    setError('');
     if (!email.trim() || !password) {
       setError('E-mail and password are required.');
       return;
     }
-    setError('');
-    setSubmitted(true);
+    try {
+      await login(email, password);
+      navigate((location.state as { from?: string } | null)?.from ?? '/', { replace: true });
+    } catch (caught) {
+      setError(getErrorMessage(caught, 'Unable to log in.'));
+    }
   };
 
   return (
@@ -32,7 +40,6 @@ export function LoginPage() {
             <Input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
           </Field>
           {error && <p role="alert" className="text-sm font-medium text-rose-600">{error}</p>}
-          {submitted && <p role="status" className="text-sm font-medium text-emerald-700">Login form completed.</p>}
           <Button type="submit" className="w-full">Log in</Button>
         </form>
         <p className="mt-4 text-center text-sm text-slate-500">

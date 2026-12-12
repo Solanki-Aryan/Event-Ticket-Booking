@@ -1,6 +1,9 @@
 import { FormEvent, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button, Field, Input } from '../components/ui/ui';
+import { useAuth } from '../context/AuthContext';
+import { getErrorMessage } from '../lib/api';
+import { authService } from '../services/auth.service';
 
 interface RegistrationValues {
   firstName: string;
@@ -21,15 +24,15 @@ const initialValues: RegistrationValues = {
 export function RegisterPage() {
   const [values, setValues] = useState(initialValues);
   const [error, setError] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   const update = (field: keyof RegistrationValues, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
   };
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitted(false);
     if (Object.values(values).some((value) => value.trim() === '')) {
       setError('All fields are required.');
       return;
@@ -39,7 +42,13 @@ export function RegisterPage() {
       return;
     }
     setError('');
-    setSubmitted(true);
+    try {
+      await authService.register(values);
+      await login(values.email, values.password);
+      navigate('/', { replace: true });
+    } catch (caught) {
+      setError(getErrorMessage(caught, 'Unable to register.'));
+    }
   };
 
   return (
@@ -66,7 +75,6 @@ export function RegisterPage() {
             <Input id="confirmPassword" type="password" value={values.confirmPassword} onChange={(event) => update('confirmPassword', event.target.value)} />
           </Field>
           {error && <p role="alert" className="text-sm font-medium text-rose-600">{error}</p>}
-          {submitted && <p role="status" className="text-sm font-medium text-emerald-700">Registration form completed.</p>}
           <Button type="submit" className="w-full">Create account</Button>
         </form>
         <p className="mt-4 text-center text-sm text-slate-500">

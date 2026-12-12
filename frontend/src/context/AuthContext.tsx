@@ -1,4 +1,6 @@
-import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { setSessionExpiredHandler } from '../lib/api';
+import { authService } from '../services/auth.service';
 
 export interface AuthUser {
   id: string;
@@ -23,10 +25,26 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  const login = useCallback(async (_email: string, _password: string): Promise<AuthUser> => {
-    throw new Error('Authentication service is not configured');
+  useEffect(() => {
+    let active = true;
+    authService.restoreSession().then((restored) => {
+      if (!active) return;
+      setUser(restored);
+      setLoading(false);
+    });
+    setSessionExpiredHandler(() => setUser(null));
+    return () => {
+      active = false;
+      setSessionExpiredHandler(null);
+    };
+  }, []);
+
+  const login = useCallback(async (email: string, password: string): Promise<AuthUser> => {
+    const authenticatedUser = await authService.login(email, password);
+    setUser(authenticatedUser);
+    return authenticatedUser;
   }, []);
 
   const logout = useCallback(() => {
