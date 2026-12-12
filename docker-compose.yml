@@ -2,23 +2,21 @@
 name: event-ticket-booking
 
 services:
-  postgres:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:?copy .env.example to .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
-      POSTGRES_DB: ${POSTGRES_DB:-etbs}
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-    networks: [internal]
+  # postgres:
+  #   image: postgres:16-alpine
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_USER: ${POSTGRES_USER:?copy .env.example to .env}
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
+  #     POSTGRES_DB: ${POSTGRES_DB:-etbs}
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 10
+  #   networks: [internal]
 
   redis:
     image: redis:7-alpine
@@ -36,19 +34,19 @@ services:
     networks: [internal]
 
   # MongoDB holds automated-test fixtures and test-run reports only; the application never uses it.
-  mongo:
-    image: mongo:7
-    restart: unless-stopped
-    volumes:
-      - mongo_data:/data/db
-    ports:
-      - "127.0.0.1:27017:27017"
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-    networks: [internal]
+  # mongo:
+  #   image: mongo:7
+  #   restart: unless-stopped
+  #   volumes:
+  #     - mongo_data:/data/db
+  #   ports:
+  #     - "127.0.0.1:27017:27017"
+  #   healthcheck:
+  #     test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 10
+  #   networks: [internal]
 
   # backend:
   #   build: ./backend
@@ -87,9 +85,9 @@ services:
   #   networks: [internal]
 
 volumes:
-  postgres_data:
+  # postgres_data:
   redis_data:
-  mongo_data:
+  # mongo_data:
 
 networks:
   internal:

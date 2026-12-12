@@ -1,77 +1,93 @@
-import { useEffect, useState } from 'react';
-import { Button, Card, ConfirmDialog, EmptyState, ErrorState, Select, Skeleton } from '../components/ui/ui';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Badge, Button, ConfirmDialog, EmptyState, ErrorState, Pagination, Select, Skeleton } from '../components/ui/ui';
+import { useToast } from '../context/ToastContext';
+import { useAsync } from '../hooks/useAsync';
+import { getErrorMessage } from '../lib/api';
+import { formatDateTime, formatPrice } from '../lib/format';
 import { bookingService } from '../services/booking.service';
 import { Booking, BookingStatus } from '../types';
 
 export function MyBookingsPage() {
-  const [bookings, setBookings] = useState<Booking[]>([]);
+  const { notify } = useToast();
+  const [page, setPage] = useState(1);
   const [status, setStatus] = useState<BookingStatus | ''>('');
   const [toCancel, setToCancel] = useState<Booking | null>(null);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [cancelling, setCancelling] = useState(false);
+  const { data, loading, error, reload } = useAsync(() => bookingService.listMine(page, status || undefined), [page, status]);
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    bookingService.listMine(1, status || undefined)
-      .then((result) => {
-        if (active) setBookings(result.items);
-      })
-      .catch((caught) => {
-        if (active) setError(caught instanceof Error ? caught.message : 'Unable to load bookings.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [status]);
-
-  const cancelBooking = async () => {
+  const confirmCancel = async () => {
     if (!toCancel) return;
-    const updated = await bookingService.cancel(toCancel.id);
-    setBookings((current) => current.map((booking) => booking.id === updated.id ? updated : booking));
-    setToCancel(null);
+    setCancelling(true);
+    try {
+      await bookingService.cancel(toCancel.id);
+      notify('success', 'Booking cancelled. Your seats were released.');
+    } catch (e) {
+      notify('error', getErrorMessage(e));
+    } finally {
+      setCancelling(false);
+      setToCancel(null);
+      reload();
+    }
   };
 
   return (
-    <section>
-      <h1 className="text-2xl font-bold text-slate-900">My bookings</h1>
-      <p className="mt-1 text-sm text-slate-500">View your ticket history and cancel eligible bookings.</p>
-      <Select aria-label="Booking status" className="mt-4 max-w-xs" value={status} onChange={(event) => setStatus(event.target.value as BookingStatus | '')}>
-        <option value="">All bookings</option>
-        <option value="CONFIRMED">Confirmed</option>
-        <option value="CANCELLED">Cancelled</option>
-      </Select>
-      {loading && <Skeleton className="mt-6 h-32 w-full" />}
-      {error && <ErrorState message={error} />}
-      {!loading && !error && bookings.length === 0 && (
-        <EmptyState title="No bookings yet" message="Your booking history will appear here." />
-      )}
-      <div className="mt-6 space-y-4">
-        {bookings.map((booking) => (
-          <Card key={booking.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-semibold text-slate-900">{booking.event.name}</h2>
-              <p className="mt-1 text-sm text-slate-500">{booking.tickets} ticket(s) · ${booking.totalPrice.toFixed(2)}</p>
-              <p className="mt-1 text-xs font-medium text-slate-600">{booking.status}</p>
-            </div>
-            {booking.status === 'CONFIRMED' && (
-              <Button variant="danger" onClick={() => setToCancel(booking)}>Cancel booking</Button>
-            )}
-          </Card>
-        ))}
+    <div>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">My bookings</h1>
+          <p className="text-sm text-slate-500">Your ticket history and upcoming events.</p>
+        </div>
+        <div className="w-44">
+          <label htmlFor="status" className="sr-only">Filter by status</label>
+          <Select id="status" value={status} onChange={(e) => { setStatus(e.target.value as BookingStatus | ''); setPage(1); }}>
+            <option value="">All bookings</option>
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="CANCELLED">Cancelled</option>
+          </Select>
+        </div>
       </div>
+
+      {error ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : loading && !data ? (
+        <div className="space-y-3" aria-busy="true">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 w-full" />)}</div>
+      ) : data && data.items.length === 0 ? (
+        <EmptyState title="No bookings yet" message="When you book tickets they will show up here." action={<Link to="/"><Button>Browse events</Button></Link>} />
+      ) : (
+        <>
+          <ul className="space-y-4">
+            {data?.items.map((b) => (
+              <li key={b.id} className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="booking-item">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link to={`/events/${b.event.id}`} className="text-lg font-semibold text-slate-900 hover:text-brand-700">{b.event.name}</Link>
+                    <Badge tone={b.status === 'CONFIRMED' ? 'green' : 'red'}>{b.status === 'CONFIRMED' ? 'Confirmed' : 'Cancelled'}</Badge>
+                  </div>
+                  <p className="text-sm text-slate-500">📍 {b.event.venue} · 🗓️ {formatDateTime(b.event.eventDate)}</p>
+                  <p className="text-sm text-slate-600">
+                    {b.tickets} ticket{b.tickets === 1 ? '' : 's'} × {formatPrice(b.ticketPriceAtBooking)} = <strong>{formatPrice(b.totalPrice)}</strong>
+                  </p>
+                  <p className="text-xs text-slate-400">Booked {formatDateTime(b.bookedAt)}{b.cancelledAt ? ` · Cancelled ${formatDateTime(b.cancelledAt)}` : ''}</p>
+                </div>
+                {b.canCancel && <Button variant="danger" onClick={() => setToCancel(b)}>Cancel booking</Button>}
+              </li>
+            ))}
+          </ul>
+          <Pagination page={data?.meta.page ?? 1} totalPages={data?.meta.totalPages ?? 1} onChange={setPage} />
+        </>
+      )}
+
       <ConfirmDialog
         open={!!toCancel}
         title="Cancel this booking?"
-        message={toCancel && <>Cancel {toCancel.tickets} ticket(s) for <strong>{toCancel.event.name}</strong>?</>}
+        message={toCancel && <>Cancel {toCancel.tickets} ticket(s) for <strong>{toCancel.event.name}</strong>? The seats will be released and this cannot be undone.</>}
         confirmLabel="Yes, cancel booking"
         tone="danger"
-        onConfirm={() => void cancelBooking()}
+        loading={cancelling}
+        onConfirm={confirmCancel}
         onCancel={() => setToCancel(null)}
       />
-    </section>
+    </div>
   );
 }

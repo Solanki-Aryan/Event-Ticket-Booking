@@ -1,30 +1,22 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { setSessionExpiredHandler } from '../lib/api';
 import { authService } from '../services/auth.service';
-
-export interface AuthUser {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: 'USER' | 'ADMIN';
-  isActive: boolean;
-  createdAt: string;
-}
+import { User } from '../types';
 
 interface AuthContextValue {
-  user: AuthUser | null;
+  user: User | null;
+  /** True until the initial session-restore attempt has finished. */
   loading: boolean;
   isAdmin: boolean;
-  login(email: string, password: string): Promise<AuthUser>;
+  login(email: string, password: string): Promise<User>;
   logout(): Promise<void>;
-  setUser(user: AuthUser | null): void;
+  setUser(user: User): void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -41,10 +33,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (email: string, password: string): Promise<AuthUser> => {
-    const authenticatedUser = await authService.login(email, password);
-    setUser(authenticatedUser);
-    return authenticatedUser;
+  const login = useCallback(async (email: string, password: string) => {
+    const loggedIn = await authService.login(email, password);
+    setUser(loggedIn);
+    return loggedIn;
   }, []);
 
   const logout = useCallback(async () => {
@@ -59,12 +51,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({ user, loading, isAdmin: user?.role === 'ADMIN', login, logout, setUser }),
     [user, loading, login, logout],
   );
-
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth must be used within AuthProvider');
-  return context;
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  return ctx;
 }

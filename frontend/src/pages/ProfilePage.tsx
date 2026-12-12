@@ -1,42 +1,57 @@
-import { FormEvent, useState } from 'react';
-import { Button, Field, Input } from '../components/ui/ui';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
+import { z } from 'zod';
+import { Badge, Button, Field, Input } from '../components/ui/ui';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { getErrorMessage } from '../lib/api';
+import { formatDate } from '../lib/format';
+import { authService } from '../services/auth.service';
+
+const schema = z.object({
+  firstName: z.string().trim().min(1, 'First name is required').max(100),
+  lastName: z.string().trim().min(1, 'Last name is required').max(100),
+});
+type Values = z.infer<typeof schema>;
 
 export function ProfilePage() {
   const { user, setUser } = useAuth();
-  const [firstName, setFirstName] = useState(user?.firstName ?? '');
-  const [lastName, setLastName] = useState(user?.lastName ?? '');
-  const [message, setMessage] = useState('');
+  const { notify } = useToast();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting, isDirty },
+  } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { firstName: user?.firstName ?? '', lastName: user?.lastName ?? '' } });
 
   if (!user) return null;
-
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!firstName.trim() || !lastName.trim()) {
-      setMessage('First and last name are required.');
-      return;
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      setUser(await authService.updateProfile(values));
+      notify('success', 'Profile updated.');
+    } catch (e) {
+      notify('error', getErrorMessage(e));
     }
-    setUser({ ...user, firstName: firstName.trim(), lastName: lastName.trim() });
-    setMessage('Profile updated.');
-  };
+  });
 
   return (
-    <section className="mx-auto max-w-xl">
-      <h1 className="text-2xl font-bold text-slate-900">My account</h1>
-      <div className="card mt-6 p-5">
-        <p className="font-medium text-slate-900">{user.email}</p>
-        <p className="mt-1 text-sm text-slate-500">Role: {user.role}</p>
+    <div className="mx-auto max-w-xl">
+      <h1 className="mb-6 text-2xl font-bold text-slate-900">My account</h1>
+      <div className="card mb-6 flex items-center justify-between p-5">
+        <div>
+          <p className="font-semibold text-slate-900">{user.email}</p>
+          <p className="text-xs text-slate-500">Member since {formatDate(user.createdAt)}</p>
+        </div>
+        <Badge tone={user.role === 'ADMIN' ? 'indigo' : 'slate'}>{user.role}</Badge>
       </div>
-      <form className="card mt-6 space-y-4 p-5" onSubmit={onSubmit}>
-        <Field label="First name" htmlFor="firstName">
-          <Input id="firstName" value={firstName} onChange={(event) => setFirstName(event.target.value)} />
-        </Field>
-        <Field label="Last name" htmlFor="lastName">
-          <Input id="lastName" value={lastName} onChange={(event) => setLastName(event.target.value)} />
-        </Field>
-        {message && <p role="status" className="text-sm font-medium text-slate-600">{message}</p>}
-        <Button type="submit">Save changes</Button>
+      <form onSubmit={onSubmit} noValidate className="card space-y-4 p-5">
+        <Field label="First name" htmlFor="firstName" error={errors.firstName?.message}><Input id="firstName" {...register('firstName')} /></Field>
+        <Field label="Last name" htmlFor="lastName" error={errors.lastName?.message}><Input id="lastName" {...register('lastName')} /></Field>
+        <div className="flex justify-between">
+          <Link to="/bookings"><Button type="button" variant="secondary">My bookings</Button></Link>
+          <Button type="submit" loading={isSubmitting} disabled={!isDirty}>Save changes</Button>
+        </div>
       </form>
-    </section>
+    </div>
   );
 }

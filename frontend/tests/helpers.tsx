@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../src/App';
 import { AuthProvider } from '../src/context/AuthContext';
+import { ToastProvider } from '../src/context/ToastContext';
 import { authService } from '../src/services/auth.service';
 import { Booking, EventItem, User } from '../src/types';
 
@@ -28,9 +29,11 @@ export function renderApp(path: string, session: User | null = user) {
   (authService.restoreSession as jest.Mock).mockResolvedValue(session);
   return render(
     <MemoryRouter initialEntries={[path]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </ToastProvider>
     </MemoryRouter>,
   );
 }
