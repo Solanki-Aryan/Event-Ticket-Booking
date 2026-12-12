@@ -1,0 +1,12 @@
+{
+  "generatedAt": "2026-12-12T06:59:34.210Z",
+  "suite": "frontend",
+  "totalTests": 50,
+  "passedTests": 21,
+  "failedTests": 29,
+  "skippedTests": 0,
+  "totalSuites": 7,
+  "failedSuites": 5,
+  "durationMs": 41944,
+  "coverage": null
+}
